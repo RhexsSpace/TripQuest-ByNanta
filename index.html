@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TripQuest - Nanta</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:Arial,sans-serif;
+    background:
+        radial-gradient(circle at top left,#183b56 0%,transparent 35%),
+        radial-gradient(circle at bottom right,#29335c 0%,transparent 35%),
+        #08111f;
+    color:#eef6ff;
+    display:flex;
+    justify-content:center;
+    padding:25px 15px;
+}
+
+.app{
+    width:100%;
+    max-width:850px;
+}
+
+/* HEADER */
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.logo span{
+    color:#49e6c1;
+}
+
+.logo small{
+    display:block;
+    font-size:11px;
+    color:#8fa4ba;
+    margin-top:4px;
+    letter-spacing:1px;
+}
+
+.points{
+    background:#101d30;
+    border:1px solid #263b55;
+    padding:10px 16px;
+    border-radius:30px;
+}
+
+.points b{
+    color:#ffd166;
+}
+
+/* PROGRESS */
+
+.map{
+    display:flex;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.node{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#26374d;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    border:2px solid #40536a;
+}
+
+.node.active{
+    background:#ffd166;
+    color:#142033;
+    border-color:#ffd166;
+    box-shadow:0 0 15px #ffd16666;
+}
+
+.node.done{
+    background:#49e6c1;
+    color:#102033;
+    border-color:#49e6c1;
+}
+
+.line{
+    height:4px;
+    flex:1;
+    background:#26374d;
+}
+
+.line.done{
+    background:#49e6c1;
+}
+
+/* CARD */
+
+.card{
+    background:rgba(13,25,42,.96);
+    border:1px solid #263b55;
+    border-radius:28px;
+    padding:35px;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    min-height:500px;
+}
+
+.screen{
+    display:none;
+    animation:appear .4s ease;
+}
+
+.screen.active{
+    display:block;
+}
+
+@keyframes appear{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* TEXT */
+
+.tag{
+    color:#49e6c1;
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+h1{
+    font-size:36px;
+    margin:10px 0;
+}
+
+.desc{
+    color:#9fb2c8;
+    line-height:1.6;
+}
+
+.question{
+    background:#101f33;
+    border-left:4px solid #ffd166;
+    padding:18px;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:bold;
+    margin:25px 0 18px;
+}
+
+/* OPTIONS */
+
+.option{
+    background:#0c1929;
+    border:1px solid #29415d;
+    padding:17px;
+    margin:10px 0;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.option:hover{
+    border-color:#49e6c1;
+    transform:translateX(4px);
+}
+
+.option.selected{
+    background:#123c3a;
+    border-color:#49e6c1;
+}
+
+/* BUTTON */
+
+button{
+    margin-top:20px;
+    border:0;
+    background:#ffd166;
+    color:#142033;
+    font-weight:900;
+    padding:14px 25px;
+    border-radius:13px;
+    cursor:pointer;
+    font-size:15px;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 7px 20px rgba(255,209,102,.2);
+}
+
+.result{
+    min-height:25px;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+/* ROUTE */
+
+.route{
+    margin-top:20px;
+}
+
+.place{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    background:#0c1929;
+    border:1px solid #29415d;
+    padding:15px;
+    margin:9px 0;
+    border-radius:14px;
+    cursor:grab;
+    transition:.2s;
+}
+
+.place:hover{
+    border-color:#ffd166;
+    transform:scale(1.01);
+}
+
+.num{
+    width:32px;
+    height:32px;
+    background:#ffd166;
+    color:#142033;
+    border-radius:9px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+}
+
+/* FINISH */
+
+.finish{
+    text-align:center;
+    padding-top:45px;
+}
+
+.big{
+    font-size:70px;
+}
+
+.final{
+    font-size:48px;
+    color:#ffd166;
+    font-weight:900;
+    margin:20px;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    body{
+        padding:12px;
+    }
+
+    .card{
+        padding:24px 18px;
+    }
+
+    h1{
+        font-size:29px;
+    }
+
+    .logo{
+        font-size:20px;
+    }
+
+    .points{
+        font-size:13px;
+        padding:9px 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+    <div class="logo">
+        TRIP<span>QUEST</span> ✈
+        <small>Created by Nanta</small>
+    </div>
+
+    <div class="points">
+        POINTS: <b id="score">0</b>
+    </div>
+
+</header>
+
+
+<!-- PROGRESS -->
+
+<div class="map">
+
+    <div class="node active" id="n1">1</div>
+
+    <div class="line" id="l1"></div>
+
+    <div class="node" id="n2">2</div>
+
+    <div class="line" id="l2"></div>
+
+    <div class="node" id="n3">3</div>
+
+    <div class="line" id="l3"></div>
+
+    <div class="node" id="n4">4</div>
+
+</div>
+
+
+<div class="card">
+
+
+<!-- DEKOMPOSISI -->
+
+<div class="screen active" id="screen1">
+
+    <div class="tag">
+        MISSION 01 • DEKOMPOSISI
+    </div>
+
+    <h1>Siapkan Perjalanan</h1>
+
+    <p class="desc">
+        Liburan adalah pekerjaan besar.
+        Pecah menjadi beberapa bagian agar lebih mudah dilakukan.
+    </p>
+
+    <div class="question">
+        Mana yang termasuk bagian dari persiapan liburan?
+    </div>
+
+    <div class="option" onclick="selectOption(this,true)">
+        Menentukan tujuan, transportasi, penginapan dan barang bawaan
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Langsung berangkat tanpa persiapan
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Hanya memilih warna koper
+    </div>
+
+    <button onclick="next(1)">
+        LANJUTKAN →
+    </button>
+
+    <p class="result" id="r1"></p>
+
+</div>
+
+
+<!-- POLA -->
+
+<div class="screen" id="screen2">
+
+    <div class="tag">
+        MISSION 02 • PENGENALAN POLA
+    </div>
+
+    <h1>Cari Pola Perjalanan</h1>
+
+    <p class="desc">
+        Cari pola yang biasanya terjadi dalam sebuah perjalanan.
+    </p>
+
+    <div class="question">
+        Pola perjalanan yang paling masuk akal adalah...
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Pulang → berangkat → menentukan tujuan
+    </div>
+
+    <div class="option" onclick="selectOption(this,true)">
+        Tentukan tujuan → berangkat → menikmati liburan → pulang
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Menikmati liburan → menentukan tujuan → berangkat
+    </div>
+
+    <button onclick="next(2)">
+        LANJUTKAN →
+    </button>
+
+    <p class="result" id="r2"></p>
+
+</div>
+
+
+<!-- ABSTRAKSI -->
+
+<div class="screen" id="screen3">
+
+    <div class="tag">
+        MISSION 03 • ABSTRAKSI
+    </div>
+
+    <h1>Mana yang Penting?</h1>
+
+    <p class="desc">
+        Pilih informasi yang benar-benar diperlukan
+        saat merencanakan liburan.
+    </p>
+
+    <div class="question">
+        Informasi mana yang paling penting?
+    </div>
+
+    <div class="option" onclick="selectOption(this,true)">
+        Tujuan, waktu, transportasi dan tempat menginap
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Warna sepatu yang dipakai sopir
+    </div>
+
+    <div class="option" onclick="selectOption(this,false)">
+        Bentuk awan selama perjalanan
+    </div>
+
+    <button onclick="next(3)">
+        LANJUTKAN →
+    </button>
+
+    <p class="result" id="r3"></p>
+
+</div>
+
+
+<!-- ALGORITMA -->
+
+<div class="screen" id="screen4">
+
+    <div class="tag">
+        MISSION 04 • ALGORITMA
+    </div>
+
+    <h1>Susun Rencana Trip</h1>
+
+    <p class="desc">
+        Drag kartu berikut dan susun menjadi
+        urutan perjalanan yang benar.
+    </p>
+
+    <div class="route" id="route"></div>
+
+    <button onclick="checkRoute()">
+        CHECK ROUTE
+    </button>
+
+    <p class="result" id="r4"></p>
+
+</div>
+
+
+<!-- SELESAI -->
+
+<div class="screen" id="finish">
+
+    <div class="finish">
+
+        <div class="big">
+            🏝️
+        </div>
+
+        <div class="tag">
+            TRIP COMPLETED
+        </div>
+
+        <h1>Perjalanan Berhasil!</h1>
+
+        <p class="desc">
+            Kamu berhasil menerapkan 4 pilar
+            berpikir komputasional dalam merencanakan liburan.
+        </p>
+
+        <div class="final" id="finalScore">
+            100
+        </div>
+
+        <p>
+            Dekomposisi ✓<br>
+            Pengenalan Pola ✓<br>
+            Abstraksi ✓<br>
+            Algoritma ✓
+        </p>
+
+        <button onclick="location.reload()">
+            MULAI LAGI
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<script>
+
+let score = 0;
+
+
+/* PILIHAN */
+
+function selectOption(element,correct){
+
+    const parent =
+        element.parentElement;
+
+    parent
+        .querySelectorAll(".option")
+        .forEach(item=>{
+            item.classList.remove("selected");
+        });
+
+    element.classList.add("selected");
+
+    parent.dataset.correct = correct;
+}
+
+
+/* NEXT */
+
+function next(stage){
+
+    const current =
+        document.getElementById("screen"+stage);
+
+    const result =
+        document.getElementById("r"+stage);
+
+
+    if(current.dataset.correct !== "true"){
+
+        result.textContent =
+            "✕ Jawaban belum tepat. Coba lagi.";
+
+        result.style.color =
+            "#ff7676";
+
+        return;
+    }
+
+
+    score += 25;
+
+    document.getElementById("score")
+        .textContent = score;
+
+
+    result.textContent =
+        "✓ Mantap!";
+
+    result.style.color =
+        "#49e6c1";
+
+
+    setTimeout(()=>{
+
+        current.classList.remove("active");
+
+        document
+            .getElementById("screen"+(stage+1))
+            .classList.add("active");
+
+
+        document
+            .getElementById("n"+stage)
+            .classList.remove("active");
+
+        document
+            .getElementById("n"+stage)
+            .classList.add("done");
+
+
+        document
+            .getElementById("l"+stage)
+            .classList.add("done");
+
+
+        document
+            .getElementById("n"+(stage+1))
+            .classList.add("active");
+
+    },500);
+
+}
+
+
+/* ALGORITMA */
+
+const correctRoute = [
+
+    "Tentukan tujuan",
+    "Berangkat",
+    "Menikmati liburan",
+    "Pulang"
+
+];
+
+
+let route = [
+
+    "Menikmati liburan",
+    "Pulang",
+    "Tentukan tujuan",
+    "Berangkat"
+
+];
+
+
+const routeBox =
+    document.getElementById("route");
+
+
+function showRoute(){
+
+    routeBox.innerHTML = "";
+
+
+    route.forEach((item,index)=>{
+
+        const div =
+            document.createElement("div");
+
+        div.className = "place";
+
+        div.draggable = true;
+
+
+        const number =
+            document.createElement("div");
+
+        number.className = "num";
+
+        number.textContent =
+            index+1;
+
+
+        const text =
+            document.createElement("span");
+
+        text.textContent =
+            item;
+
+
+        div.appendChild(number);
+
+        div.appendChild(text);
+
+
+        div.addEventListener(
+            "dragstart",
+            function(e){
+
+                e.dataTransfer.setData(
+                    "text/plain",
+                    index
+                );
+
+            }
+        );
+
+
+        div.addEventListener(
+            "dragover",
+            function(e){
+
+                e.preventDefault();
+
+            }
+        );
+
+
+        div.addEventListener(
+            "drop",
+            function(e){
+
+                e.preventDefault();
+
+                const from =
+                    e.dataTransfer.getData(
+                        "text/plain"
+                    );
+
+                const to =
+                    index;
+
+
+                const temp =
+                    route[from];
+
+                route[from] =
+                    route[to];
+
+                route[to] =
+                    temp;
+
+
+                showRoute();
+
+            }
+        );
+
+
+        routeBox.appendChild(div);
+
+    });
+
+}
+
+
+/* CHECK */
+
+function checkRoute(){
+
+    let correct = true;
+
+
+    for(
+        let i=0;
+        i<correctRoute.length;
+        i++
+    ){
+
+        if(
+            route[i] !==
+            correctRoute[i]
+        ){
+
+            correct = false;
+
+            break;
+
+        }
+
+    }
+
+
+    const result =
+        document.getElementById("r4");
+
+
+    if(!correct){
+
+        result.textContent =
+            "✕ Rute masih salah. Susun lagi.";
+
+        result.style.color =
+            "#ff7676";
+
+        return;
+
+    }
+
+
+    score += 25;
+
+    document.getElementById("score")
+        .textContent = score;
+
+
+    result.textContent =
+        "✓ Rute sempurna!";
+
+    result.style.color =
+        "#49e6c1";
+
+
+    setTimeout(()=>{
+
+        document
+            .getElementById("screen4")
+            .classList.remove("active");
+
+        document
+            .getElementById("finish")
+            .classList.add("active");
+
+
+        document
+            .getElementById("n4")
+            .classList.remove("active");
+
+        document
+            .getElementById("n4")
+            .classList.add("done");
+
+
+        document
+            .getElementById("finalScore")
+            .textContent = score;
+
+    },700);
+
+}
+
+
+showRoute();
+
+</script>
+
+</body>
+</html>
